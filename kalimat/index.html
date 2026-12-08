@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d2230">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../icons/icon-192.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>وصّل الحروف — English Word Connect</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study desk that turns into a game — focused, warm, rewarding
+   IDEA: the letter wheel — cream tiles on deep ink, an amber thread joining them into a word
+   PICTURE: the wheel itself, large, with the answer slots above it; the dictionary card that slides up after each word
+   COLOUR and TYPE: deep sea-ink background, cream tiles, amber thread; Reem Kufi titles, Tajawal text, a serif for English words (dictionary feel)
+   LAYOUT: setup (level + round size) -> game (slots, wheel, tools) -> dictionary card -> round summary / word book */
+:root{--bg:#0d2230;--bg2:#071620;--panel:rgba(255,255,255,.06);--tile:#fff3d6;--tileInk:#14222c;--acc:#ffb400;--ok:#3ddc97;--bad:#ff6b6b;--ink:#eef6f8;--muted:#9db7c2;--line:rgba(255,255,255,.13);--serif:Georgia,"Noto Serif","Times New Roman",serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{background:#071620}
+body{background:radial-gradient(120% 70% at 50% 0%,#17405a 0%,var(--bg) 48%,var(--bg2) 100%) fixed;color:var(--ink);font:17px/1.55 Tajawal,"Segoe UI",Tahoma,sans-serif;min-height:100vh;min-height:100dvh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Reem Kufi",Tajawal,sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:0 16px;background:transparent}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hide{display:none!important}
+.wrap{width:min(720px,100%);margin:0 auto;padding:16px max(4vw,14px) 32px}
+.btn{background:var(--acc);color:#1d1500;font-weight:800}
+.btn:hover{filter:brightness(1.06)}
+.ghost{background:rgba(255,255,255,.09);font-weight:700}
+.ghost:hover{background:rgba(255,255,255,.15)}
+.sm{min-height:40px;padding:0 12px;font-size:15px}
+.home{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none;font-weight:700}.home:hover{color:#fff}
+.en{font-family:var(--serif)}
+
+/* ---------- setup ---------- */
+.hero{text-align:center;margin:4px 0 22px}
+.logo{width:116px;height:116px;margin:0 auto 10px;display:block}
+.hero h1{font-size:clamp(38px,8vw,56px)}
+.hero .tag{font-family:var(--serif);font-style:italic;color:var(--acc);font-size:19px;margin:2px 0 8px}
+.hero p.sub{color:var(--muted);margin:0 auto;max-width:520px}
+.lab{font-size:19px;margin:22px 0 10px}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.lvl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:start;padding:14px 14px 12px;min-height:0;background:var(--panel);border:2px solid transparent;border-radius:18px;position:relative}
+.lvl::before{content:"";position:absolute;inset-inline-start:14px;top:0;width:34px;height:4px;border-radius:0 0 4px 4px;background:var(--c)}
+.lvl[aria-pressed=true]{border-color:var(--c);background:rgba(255,255,255,.11)}
+.lvl[aria-pressed=true]::after{content:"✓";position:absolute;inset-inline-end:12px;top:10px;color:var(--c);font-weight:900;font-size:20px}
+.lvl .band{font:700 24px/1.1 var(--serif);color:var(--c);direction:ltr}
+.lvl .lname{font-weight:700}
+.lvl .lex{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px;direction:ltr;align-self:stretch;text-align:right}
+.lvl .lcount{font-size:14px;color:var(--muted)}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{background:var(--panel);min-width:56px;font-weight:800;border:2px solid transparent}
+.seg button[aria-pressed=true]{background:var(--tile);color:var(--tileInk)}
+.chk{display:flex;gap:10px;align-items:center;margin-top:12px;cursor:pointer;font-weight:500}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.start{width:100%;font-size:21px;min-height:58px;margin-top:24px;border-radius:16px}
+.wide{width:100%;margin-top:10px;min-height:50px}
+.rules{margin-top:18px;background:var(--panel);border-radius:16px;padding:4px 16px}
+.rules summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center}
+.rules ul{margin:0 0 12px;padding-inline-start:20px;color:#d6e6ec;font-size:15.5px}
+.rules li{margin:4px 0}
+
+/* ---------- game ---------- */
+#game .wrap{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding-top:10px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.top .sp{flex:1}
+.chip{white-space:nowrap;display:inline-flex;align-items:center;min-height:32px;padding:0 12px;border-radius:99px;font:700 15px/1 var(--serif);background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);direction:ltr}
+.stat{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat.score{background:rgba(255,180,0,.14);color:var(--acc);padding:4px 12px;border-radius:99px}
+.bar{height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--c,var(--acc));border-radius:inherit;transition:width .4s}
+.meta{text-align:center;color:var(--muted);font-weight:700;margin-top:10px}
+.meta .en{font-style:italic}
+.clue{margin:10px auto 0;max-width:520px;background:rgba(255,243,214,.08);border:1px dashed rgba(255,243,214,.35);border-radius:14px;padding:8px 14px;font-family:var(--serif);font-size:17px;text-align:center;direction:ltr}
+.slots{display:grid;grid-template-columns:repeat(var(--n),minmax(0,48px));justify-content:center;gap:clamp(3px,1.2vw,7px);margin:16px 0 0;direction:ltr}
+.slot{aspect-ratio:1/1.12;border-radius:11px;background:rgba(255,255,255,.06);border:2px solid var(--line);display:grid;place-items:center;font:700 clamp(19px,5.4vw,28px)/1 var(--serif);color:#fff;transition:background .15s,border-color .15s}
+.slot.typed{background:rgba(255,180,0,.16);border-color:var(--acc)}
+.slot.hinted{color:rgba(255,243,214,.55);border-style:dashed}
+.slot.clash{border-color:var(--bad)}
+.slot.win{background:var(--ok);border-color:var(--ok);color:#06261a;animation:pop .45s both}
+.slot.reveal{background:rgba(255,243,214,.9);border-color:var(--tile);color:var(--tileInk);animation:pop .45s both}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.slots.shake{animation:shake .38s}
+@keyframes shake{20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+.msg{min-height:28px;text-align:center;font-weight:700;margin-top:8px;color:var(--muted);transition:opacity .2s}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--ok)}.msg.info{color:var(--acc)}
+.wheel{position:relative;width:min(340px,86vw,46vh);aspect-ratio:1;margin:4px auto 0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.07) 0%,rgba(255,255,255,.025) 68%,transparent 70%);border:2px solid var(--line);touch-action:none;user-select:none;-webkit-user-select:none;direction:ltr;flex:none}
+.wheel svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;overflow:visible}
+.tile{position:absolute;left:0;top:0;border-radius:50%;background:var(--tile);color:var(--tileInk);display:grid;place-items:center;font-family:var(--serif);font-weight:700;box-shadow:0 4px 0 #d6bf8a,0 10px 18px rgba(0,0,0,.35);transition:transform .38s cubic-bezier(.3,1.35,.5,1),background .12s,box-shadow .12s;z-index:2;pointer-events:none}
+.tile.on{background:var(--acc);color:#1d1500;box-shadow:0 4px 0 #b07c00,0 10px 18px rgba(0,0,0,.35)}
+.wheel.done .tile{opacity:.35}
+.shuf{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:58px;height:58px;padding:0;border-radius:50%;background:rgba(255,255,255,.1);font-size:24px;z-index:3}
+.shuf:hover{background:rgba(255,255,255,.18)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:auto;padding-top:16px}
+.tool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:64px;background:var(--panel);border-radius:16px;padding:6px 4px;line-height:1.2}
+.tool b{font-size:22px}
+.tool span{font-weight:700;font-size:15px}
+.tool small{color:var(--acc);font-weight:800;font-size:12.5px;direction:ltr}
+
+/* ---------- dictionary card ---------- */
+.sheet{position:fixed;inset:0;z-index:20;background:rgba(3,10,15,.6);display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet-in{width:min(560px,100%);background:#fdf6e6;color:#1a2a33;border-radius:26px 26px 0 0;padding:22px 22px max(22px,env(safe-area-inset-bottom));box-shadow:0 -20px 50px rgba(0,0,0,.4);animation:up .35s cubic-bezier(.2,1,.4,1) both;max-height:92vh;overflow:auto}
+@media (min-width:700px){.sheet{align-items:center;padding:20px}.sheet-in{border-radius:26px}}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.sstatus{font-weight:800;font-size:18px}
+.sstatus.ok{color:#14894f}.sstatus.skip{color:#8a5a00}
+.srow{display:flex;align-items:center;gap:10px;margin-top:4px;direction:ltr}
+.sword{font:700 clamp(34px,9vw,48px)/1.1 var(--serif);color:#0d2230;letter-spacing:.5px;word-break:break-word}
+.spk{min-width:46px;min-height:46px;padding:0;border-radius:50%;font-size:20px;flex:none}
+.sheet .spk{background:#efe3c6;color:#0d2230}
+.spos{font-family:var(--serif);font-style:italic;color:#5c6b73;margin-bottom:10px}
+.spos b{font-family:Tajawal,sans-serif;font-style:normal;font-weight:700}
+.mean{border-top:1px solid #e6dabd;padding:10px 0 6px}
+.mean .tg{display:inline-block;font-size:12.5px;font-weight:800;letter-spacing:.4px;color:#8a7a52;margin-bottom:2px}
+.mean p{margin:0}
+.mean.enb p{font:19px/1.5 var(--serif);direction:ltr;text-align:left}
+.mean.enb .tg{direction:ltr;display:block;text-align:left}
+.mean.arb p{font-size:22px;font-weight:800;color:#0d2230}
+.snote{font-size:15px;color:#5c6b73;margin-top:4px}
+.sheet .btn{width:100%;margin-top:14px;min-height:54px;font-size:19px;border-radius:16px}
+
+/* ---------- lists (summary + book) ---------- */
+.estats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 8px}
+.estats div{background:var(--panel);border-radius:16px;padding:12px;text-align:center}
+.estats b{display:block;font-size:30px;font-variant-numeric:tabular-nums;color:var(--acc)}
+.estats span{font-size:14px;color:var(--muted)}
+.wlist{display:grid;gap:10px;margin-top:12px}
+.witem{background:var(--panel);border-radius:16px;padding:10px 14px 12px;border-inline-start:4px solid var(--c,var(--acc))}
+.wtop{display:flex;align-items:center;gap:8px;direction:ltr}
+.wtop b{font:700 22px/1.2 var(--serif)}
+.wpos{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:15px}
+.mk{font-size:13px;font-weight:800;border-radius:99px;padding:2px 8px}
+.mk.ok{background:rgba(61,220,151,.16);color:var(--ok)}.mk.sk{background:rgba(255,180,0,.14);color:var(--acc)}
+.wtop .sp{flex:1}
+.witem .spk{background:rgba(255,255,255,.1);min-width:40px;min-height:40px}
+.wen{margin:4px 0 2px;font-family:var(--serif);direction:ltr;text-align:left;color:#d6e6ec}
+.war{margin:0;font-weight:800;font-size:18px}
+.ebtns{display:grid;gap:10px;margin-top:20px}
+.ebtns a{color:var(--ink)}
+.ebtns .btn,.ebtns .ghost{min-height:52px;font-size:18px;border-radius:16px;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+.bhead{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.bhead h2{font-size:28px}
+.danger{color:#ffb3b3;margin-top:18px}
+.conf{position:fixed;width:9px;height:14px;border-radius:2px;pointer-events:none;z-index:30}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ===== الإعداد ===== -->
+<section id="setup"><div class="wrap">
+  <a class="home" href="../">→ ميدان المعرفة</a>
+  <header class="hero">
+    <svg class="logo" viewBox="0 0 120 120" aria-hidden="true">
+      <circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.06)" stroke="rgba(255,255,255,.14)" stroke-width="2"/>
+      <polyline points="60,22 96,58 60,98" fill="none" stroke="#ffb400" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
+      <g font-family="Georgia,serif" font-weight="700" font-size="20" text-anchor="middle">
+        <circle cx="60" cy="22" r="16" fill="#ffb400"/><text x="60" y="29" fill="#1d1500">W</text>
+        <circle cx="96" cy="58" r="16" fill="#ffb400"/><text x="96" y="65" fill="#1d1500">O</text>
+        <circle cx="60" cy="98" r="16" fill="#ffb400"/><text x="60" y="105" fill="#1d1500">R</text>
+        <circle cx="24" cy="58" r="16" fill="#fff3d6"/><text x="24" y="65" fill="#14222c">D</text>
+      </g>
+    </svg>
+    <h1>وصّل الحروف</h1>
+    <div class="tag" dir="ltr">English Word Connect</div>
+    <p class="sub">صِل الحروف لتكوّن كلمة إنجليزية، ثم اكتشف معناها بالإنجليزية والعربية. كلمات بمستوى آيلتس 6 فأعلى، وتعمل دون إنترنت.</p>
+  </header>
+
+  <h3 class="lab">مستوى الكلمات</h3>
+  <div id="levels" class="levels"></div>
+
+  <h3 class="lab">عدد الكلمات في الجولة</h3>
+  <div id="counts" class="seg"></div>
+
+  <label class="chk"><input type="checkbox" id="optSound"> المؤثرات الصوتية</label>
+  <label class="chk" id="optSpeakRow"><input type="checkbox" id="optSpeak"> نطق الكلمة بالإنجليزية بعد حلّها</label>
+
+  <button id="startBtn" class="btn start" type="button">ابدأ اللعب</button>
+  <button id="bookBtn" class="ghost wide" type="button">📚 دفتر كلماتي</button>
+
+  <details class="rules">
+    <summary>طريقة اللعب</summary>
+    <ul>
+      <li>اسحب إصبعك على الحروف بالترتيب لتكوّن الكلمة ثم ارفعه، أو المس الحروف واحداً تلو الآخر.</li>
+      <li>عدد المربعات هو عدد حروف الكلمة، ونوعها (اسم، فعل، صفة…) يظهر فوقها.</li>
+      <li>💡 يكشف حرفاً (−10)، و📖 يعرض تعريف الكلمة بالإنجليزية (−15)، و🔀 يخلط الحروف.</li>
+      <li>لكل حرف 10 نقاط، و🔥 مكافأة عند حلّ كلمات متتالية دون مساعدة.</li>
+      <li>بعد كل كلمة يظهر معناها بالإنجليزية والعربية مع النطق 🔊، وتُحفظ في «دفتر كلماتي».</li>
+      <li>على الكمبيوتر: اكتب الحروف بلوحة المفاتيح، وEnter للتأكيد، وBackspace للمسح، والمسافة للخلط.</li>
+    </ul>
+  </details>
+</div></section>
+
+<!-- ===== اللعب ===== -->
+<section id="game" class="hide"><div class="wrap">
+  <div class="top">
+    <button id="quitBtn" class="ghost sm" type="button" aria-label="إنهاء الجولة">✕</button>
+    <span id="lvChip" class="chip"></span>
+    <span class="sp"></span>
+    <span id="streak" class="stat hide"></span>
+    <span id="score" class="stat score"></span>
+    <button id="muteBtn" class="ghost sm" type="button" aria-label="الصوت">🔊</button>
+  </div>
+  <div class="bar"><i id="progBar"></i></div>
+  <div class="meta"><span id="prog"></span> · <span id="meta"></span></div>
+  <div id="clue" class="clue hide"></div>
+  <div id="slots" class="slots" aria-live="polite"></div>
+  <div id="msg" class="msg" aria-live="polite"></div>
+  <div id="wheel" class="wheel">
+    <svg id="lines"></svg>
+    <button id="shuf" class="shuf" type="button" aria-label="خلط الحروف">🔀</button>
+  </div>
+  <div class="tools">
+    <button id="hintBtn" class="tool" type="button"><b>💡</b><span>حرف</span><small>−10</small></button>
+    <button id="clueBtn" class="tool" type="button"><b>📖</b><span>تلميح</span><small>−15</small></button>
+    <button id="backBtn" class="tool" type="button"><b>⌫</b><span>مسح</span></button>
+    <button id="skipBtn" class="tool" type="button"><b>⏭</b><span>اكشف</span></button>
+  </div>
+</div></section>
+
+<!-- ===== بطاقة المعنى ===== -->
+<div id="sheet" class="sheet hide" role="dialog" aria-modal="true" aria-labelledby="sWord">
+  <div class="sheet-in">
+    <div id="sStatus" class="sstatus"></div>
+    <div class="srow"><h2 id="sWord" class="sword"></h2><button id="sSpeak" class="spk" type="button" aria-label="استمع إلى النطق">🔊</button></div>
+    <div id="sPos" class="spos"></div>
+    <div class="mean enb"><span class="tg">ENGLISH</span><p id="sEn"></p></div>
+    <div class="mean arb"><span class="tg">بالعربية</span><p id="sAr"></p></div>
+    <div id="sNote" class="snote"></div>
+    <button id="nextBtn" class="btn" type="button">التالي ←</button>
+  </div>
+</div>
+
+<!-- ===== النتيجة ===== -->
+<section id="end" class="hide"><div class="wrap">
+  <h1 id="eTitle" style="font-size:clamp(30px,7vw,44px);text-align:center;margin-top:16px"></h1>
+  <div id="eStats" class="estats"></div>
+  <h3 class="lab">كلمات الجولة</h3>
+  <div id="eList" class="wlist"></div>
+  <div class="ebtns">
+    <button id="againBtn" class="btn" type="button">جولة جديدة بالمستوى نفسه</button>
+    <button id="levelBtn" class="ghost" type="button">تغيير المستوى</button>
+    <a class="ghost" href="../">→ ميدان المعرفة</a>
+  </div>
+</div></section>
+
+<!-- ===== دفتر كلماتي ===== -->
+<section id="book" class="hide"><div class="wrap">
+  <div class="bhead"><button id="bookBack" class="ghost sm" type="button">→ رجوع</button><h2>📚 دفتر كلماتي</h2></div>
+  <p style="color:var(--muted);margin:4px 0 12px">كل كلمة تمرّ بها تُحفظ هنا على هذا الجهاز لتراجعها لاحقاً.</p>
+  <div id="bookTabs" class="seg"></div>
+  <div id="bookList" class="wlist"></div>
+  <button id="bookClear" class="ghost sm danger" type="button">مسح الدفتر</button>
+</div></section>
+
+<noscript><p style="text-align:center;padding:30px">تحتاج اللعبة إلى تفعيل JavaScript.</p></noscript>
+
+<script>
+/* ===================== بنك الكلمات =====================
+   الصيغة: word|نوع الكلمة|English definition|المعنى بالعربية
+   6 = Band 6 (B2)   7 = Band 7 (C1)   8 = Band 8+ (C2)
+   الكلمات من 3 إلى 10 أحرف لتناسب دائرة الحروف. */
+const RAW={
+'6':`
+abandon|v|to leave someone or something completely and not return|يتخلّى عن، يهجر
+absorb|v|to take in a liquid, gas or information|يمتصّ، يستوعب
+accurate|adj|correct and exact in every detail|دقيق
+achieve|v|to succeed in doing something after a lot of effort|يحقّق، ينجز
+acquire|v|to get or gain something such as knowledge or a skill|يكتسب
+adapt|v|to change in order to suit new conditions|يتكيّف
+adequate|adj|enough, or good enough, for a particular need|كافٍ، ملائم
+adjust|v|to change something slightly so that it fits or works better|يعدّل، يضبط
+advance|n|progress or development in something|تقدّم
+affect|v|to have an influence on someone or something|يؤثّر في
+afford|v|to have enough money or time for something|يقدر على تحمّل التكلفة
+analyse|v|to examine something in detail in order to understand it|يحلّل
+annual|adj|happening once every year|سنوي
+anxiety|n|a feeling of worry or nervousness|قلق
+apparent|adj|easy to see or understand; seeming to be true|واضح، ظاهري
+approach|n|a way of dealing with a situation or problem|نهج، أسلوب
+aspect|n|one part or feature of a situation or problem|جانب
+assess|v|to judge the quality, value or importance of something|يقيّم
+assume|v|to accept that something is true without proof|يفترض
+attitude|n|the way you think or feel about something|موقف، توجّه
+attract|v|to make someone interested or make them come closer|يجذب
+available|adj|able to be used or obtained|متاح، متوفّر
+aware|adj|knowing that something exists or is happening|مدرك، واعٍ
+benefit|n|an advantage or a helpful result|فائدة، منفعة
+budget|n|a plan of how much money can be spent|ميزانية
+campaign|n|a planned series of actions to achieve a goal|حملة
+capacity|n|the amount that something can hold or produce|سعة، قدرة استيعابية
+challenge|n|something difficult that tests your ability|تحدٍّ
+climate|n|the general weather conditions of an area|مناخ
+commerce|n|the activity of buying and selling goods and services|تجارة
+community|n|the people living in one area or sharing the same interests|مجتمع
+compare|v|to look at how two things are similar or different|يقارن
+complex|adj|having many connected parts and difficult to understand|معقّد
+concept|n|a general idea or principle|مفهوم
+conclude|v|to decide something after considering the facts|يستنتج، يختتم
+conflict|n|a serious disagreement or fight|نزاع، صراع
+consume|v|to use up fuel, energy or time; to eat or drink|يستهلك
+contrast|n|a clear difference between two things|تباين، تناقض
+convince|v|to make someone believe that something is true|يُقنع
+crucial|adj|extremely important for success|حاسم، بالغ الأهمية
+culture|n|the customs, beliefs and arts of a group of people|ثقافة
+decade|n|a period of ten years|عقد (عشر سنوات)
+decline|v|to become smaller, weaker or fewer|ينخفض، يتراجع
+demand|n|the need or desire for goods and services|طلب
+density|n|how crowded or heavy something is for its size|كثافة
+deny|v|to say that something is not true|ينكر
+depend|v|to need someone or something for support|يعتمد على
+despite|prep|without being stopped or affected by something|على الرغم من
+device|n|a tool or machine made for a particular purpose|جهاز، أداة
+diverse|adj|including many different types|متنوّع
+domestic|adj|relating to the home or to your own country|منزلي، محلّي
+economy|n|the system of trade, industry and money in a country|اقتصاد
+efficient|adj|working well without wasting time or energy|كفء، فعّال
+emerge|v|to appear or become known|يظهر، يبرز
+emission|n|gas or another substance sent out into the air|انبعاث
+enable|v|to make it possible for someone to do something|يمكّن
+encourage|v|to give support and confidence to someone|يشجّع
+enhance|v|to improve the quality or value of something|يعزّز، يحسّن
+ensure|v|to make certain that something happens|يضمن
+estimate|v|to roughly calculate a size, cost or amount|يقدّر
+evidence|n|facts or signs that show something is true|دليل
+expand|v|to become larger or to make something larger|يتوسّع
+expert|n|a person with special knowledge or skill|خبير
+factor|n|one of the things that cause a particular result|عامل
+feature|n|an important part or quality of something|سمة، ميزة
+flexible|adj|able to change or bend easily|مرن
+fund|n|an amount of money collected for a purpose|صندوق، تمويل
+generate|v|to produce or create something|يولّد
+global|adj|relating to the whole world|عالمي
+growth|n|an increase in size or amount|نمو
+habitat|n|the natural home of an animal or plant|موطن طبيعي
+identify|v|to recognise someone or something and say who or what they are|يحدّد، يتعرّف على
+impact|n|a strong effect on something|تأثير
+improve|v|to make something better or to become better|يحسّن
+income|n|money received from work or investments|دخل
+increase|v|to become larger in amount or number|يزداد
+indicate|v|to show or point out something|يشير إلى
+industry|n|the production of goods, especially in factories|صناعة
+influence|n|the power to affect people or events|تأثير، نفوذ
+invest|v|to put money into something to make a profit|يستثمر
+involve|v|to include something as a necessary part|يتضمّن، يشمل
+issue|n|an important problem or topic for discussion|قضية، مسألة
+journal|n|a serious magazine, or a written record of daily events|مجلة علمية، يوميات
+labour|n|work, especially physical work|عمل، أيدٍ عاملة
+maintain|v|to keep something in good condition or at the same level|يحافظ على
+majority|n|the larger part or number of a group|أغلبية
+method|n|a particular way of doing something|طريقة، منهج
+migrate|v|to move from one place to another in order to live|يهاجر
+minimum|n|the smallest amount that is possible or allowed|الحدّ الأدنى
+obtain|v|to get something, especially with effort|يحصل على
+obvious|adj|easy to see or understand|واضح، بديهي
+occur|v|to happen|يحدث
+option|n|something that you can choose|خيار
+pollution|n|harmful substances in the air, water or soil|تلوّث
+potential|adj|possible in the future|محتمل، كامن
+predict|v|to say what will happen in the future|يتنبّأ
+previous|adj|happening or existing before the present one|سابق
+priority|n|something that is more important than other things|أولوية
+promote|v|to help something develop or become popular|يروّج، يعزّز
+proportion|n|a part of a whole, compared with the whole|نسبة
+purchase|v|to buy something|يشتري
+pursue|v|to try to achieve something over a period of time|يسعى إلى
+range|n|a set of different things of the same general type|مجموعة، نطاق
+reduce|v|to make something smaller or less|يقلّل
+region|n|a large area of a country or of the world|منطقة، إقليم
+reliable|adj|able to be trusted|موثوق
+require|v|to need something|يتطلّب
+research|n|detailed study to discover new facts|بحث
+resource|n|something useful, such as money, water or skills|مورد
+respond|v|to answer or react to something|يستجيب
+rural|adj|relating to the countryside|ريفي
+solution|n|a way of solving a problem|حلّ
+source|n|the place where something comes from|مصدر
+strategy|n|a plan designed to achieve a goal|استراتيجية
+survey|n|a set of questions asked to many people|استطلاع، مسح
+sustain|v|to keep something going over time|يديم، يحافظ على استمرار
+traffic|n|vehicles moving on roads|حركة المرور
+trend|n|a general direction of change|اتجاه
+urban|adj|relating to towns and cities|حضري
+vary|v|to be different in different situations|يتفاوت، يختلف
+volunteer|n|someone who works without being paid|متطوّع
+waste|n|unwanted material that is thrown away|نفايات، هدر
+welfare|n|the health, happiness and comfort of people|رفاهية
+wildlife|n|animals and plants living in nature|الحياة البرية
+`,
+'7':`
+abundant|adj|existing in large quantities|وفير
+accelerate|v|to happen faster, or to make something happen faster|يُسرّع، يتسارع
+accumulate|v|to gradually collect more and more of something|يتراكم، يجمع
+adverse|adj|harmful or negative|ضارّ، سلبي
+advocate|v|to publicly support an idea or policy|يدعو إلى، يؤيّد
+affluent|adj|having a lot of money|ثريّ، ميسور
+allocate|v|to give something to someone for a particular purpose|يخصّص
+alleviate|v|to make pain or a problem less severe|يخفّف
+ambiguous|adj|having more than one possible meaning|غامض، ملتبس
+anticipate|v|to expect something and prepare for it|يتوقّع
+arbitrary|adj|based on chance rather than on reason|اعتباطي
+ascertain|v|to find out the facts about something|يتحقّق من
+assert|v|to state something firmly|يؤكّد
+bias|n|an unfair preference for or against something|تحيّز
+coherent|adj|logical and clearly connected|مترابط، متماسك
+cohesion|n|the state of being united or closely connected|تماسك
+coincide|v|to happen at the same time|يتزامن
+collapse|v|to fall down or fail suddenly|ينهار
+commodity|n|a product that is bought and sold|سلعة
+compatible|adj|able to exist or work together without problems|متوافق
+compelling|adj|very convincing or interesting|مقنع، آسر
+comply|v|to obey a rule or a request|يمتثل
+comprise|v|to consist of, or be made up of|يتألّف من
+concede|v|to admit that something is true, often unwillingly|يُقرّ، يعترف
+consensus|n|general agreement among a group of people|إجماع، توافق
+constrain|v|to limit or restrict something|يقيّد
+contradict|v|to say the opposite of what someone else has said|يناقض
+converge|v|to move towards the same point|يتقارب، يلتقي
+criteria|n|standards used to judge something|معايير
+curtail|v|to reduce or limit something|يقلّص
+deduce|v|to reach a conclusion from the evidence|يستنتج
+deficit|n|the amount by which something is too small|عجز
+degrade|v|to make something worse in quality|يُتلف، يحطّ من الجودة
+depict|v|to show or describe something in art or words|يصوّر
+deplete|v|to greatly reduce the amount of something|يستنزف
+diminish|v|to become smaller or less, or to make something so|يتضاءل
+disparity|n|a large difference between things|تفاوت
+dispute|n|a serious disagreement|نزاع، خلاف
+disrupt|v|to stop something from continuing normally|يعطّل، يُربك
+distort|v|to change something so that it is no longer true or accurate|يشوّه، يحرّف
+diversify|v|to vary or develop in different ways|ينوّع
+dominant|adj|more powerful or important than others|مهيمن، سائد
+drastic|adj|extreme and having a sudden effect|جذري، حادّ
+elaborate|adj|detailed and complicated|مفصّل، متقن
+eliminate|v|to remove something completely|يقضي على، يزيل
+empirical|adj|based on observation or experience rather than theory|تجريبي
+endorse|v|to publicly approve of or support something|يصادق على، يؤيّد
+enforce|v|to make people obey a law or rule|يفرض، يطبّق
+erode|v|to wear away gradually|يتآكل
+ethical|adj|relating to what is morally right|أخلاقي
+evolve|v|to develop gradually|يتطوّر
+exacerbate|v|to make a problem worse|يُفاقم
+explicit|adj|clear and exact, leaving no doubt|صريح
+exploit|v|to use something unfairly for your own advantage|يستغلّ
+facilitate|v|to make something easier|يسهّل
+famine|n|a serious lack of food in an area|مجاعة
+feasible|adj|possible and practical to do|ممكن، قابل للتنفيذ
+fiscal|adj|relating to government money and taxes|مالي (حكومي)
+fluctuate|v|to change often in level or amount|يتذبذب
+foster|v|to encourage the development of something|يعزّز، يرعى
+fragile|adj|easily broken or damaged|هشّ
+framework|n|a basic structure of ideas or rules|إطار
+hierarchy|n|a system with levels of importance|تسلسل هرمي
+hinder|v|to make it difficult for something to happen|يعيق
+hypothesis|n|an idea that is tested through research|فرضية
+implement|v|to put a plan or decision into action|ينفّذ
+implicit|adj|suggested but not directly expressed|ضمني
+incentive|n|something that encourages people to act|حافز
+incur|v|to experience something unpleasant as a result of your actions|يتكبّد
+inevitable|adj|certain to happen|حتمي
+inherent|adj|existing as a natural part of something|متأصّل
+initiative|n|a new plan, or the ability to act independently|مبادرة
+innovate|v|to introduce new ideas or methods|يبتكر
+integrate|v|to combine things or people into a whole|يدمج
+interpret|v|to explain the meaning of something|يفسّر
+intrinsic|adj|belonging naturally to something|جوهري
+justify|v|to give good reasons for something|يبرّر
+legislate|v|to make laws|يشرّع
+leverage|n|the power to influence people or results|نفوذ، قوة تأثير
+manipulate|v|to control someone or something cleverly or unfairly|يتلاعب
+marginal|adj|small and not important|هامشي
+mitigate|v|to make something less harmful or serious|يخفّف من
+moderate|adj|neither too much nor too little|معتدل
+monitor|v|to watch and check something over a period of time|يراقب
+neglect|v|to fail to give enough care or attention to something|يهمل
+notion|n|an idea or belief|فكرة، تصوّر
+obsolete|adj|no longer used because something newer exists|متقادم، عفا عليه الزمن
+offset|v|to balance one effect against another|يعوّض
+paradigm|n|a typical model or pattern of something|نموذج
+perceive|v|to notice or understand something in a particular way|يُدرك
+persist|v|to continue to exist, or to keep trying despite difficulty|يستمرّ، يثابر
+plausible|adj|seeming likely to be true|معقول، مقبول
+precede|v|to happen before something else|يسبق
+prevalent|adj|common in a particular place or time|سائد، منتشر
+profound|adj|very great or deep|عميق
+prohibit|v|to officially forbid something|يحظر
+prospect|n|the possibility that something will happen|احتمال، أفق
+rational|adj|based on clear thinking and reason|عقلاني
+reconcile|v|to find a way for two different things to exist together|يوفّق بين
+reinforce|v|to make something stronger|يعزّز، يقوّي
+reluctant|adj|not willing to do something|متردّد، غير راغب
+resilient|adj|able to recover quickly from difficulty|مرن، صامد
+restrict|v|to limit something|يقيّد
+retain|v|to keep or continue to have something|يحتفظ بـ
+sceptical|adj|doubting that something is true or useful|متشكّك
+scrutiny|n|careful and detailed examination|تدقيق، فحص دقيق
+simulate|v|to imitate the conditions of something|يحاكي
+stimulate|v|to encourage activity or growth|يحفّز
+subsidy|n|money given by a government to reduce costs|دعم حكومي، إعانة
+substitute|n|a person or thing used instead of another|بديل
+subtle|adj|not obvious; small but important|خفيّ، دقيق
+sufficient|adj|enough for a particular purpose|كافٍ
+supplement|n|something added to complete or improve something|مكمّل، إضافة
+tangible|adj|real and able to be touched or shown|ملموس
+tendency|n|a likelihood of behaving in a particular way|ميل، نزعة
+unanimous|adj|agreed by everyone|بالإجماع
+undermine|v|to gradually weaken something|يقوّض
+utilise|v|to use something effectively|يستخدم، يوظّف
+viable|adj|able to work successfully|قابل للتطبيق
+vulnerable|adj|easily harmed or attacked|ضعيف، معرّض للخطر
+widespread|adj|existing or happening in many places|واسع الانتشار
+yield|v|to produce a result, a crop or a profit|يُنتج، يُغلّ
+`,
+'8':`
+aberration|n|something that differs from what is normal|انحراف، شذوذ
+acrimony|n|angry and bitter feelings or words|ضغينة، حدّة
+acumen|n|the ability to make good judgements quickly|فطنة، حصافة
+adamant|adj|refusing to change your opinion|مُصرّ، متشبّث برأيه
+alacrity|n|eager and quick willingness|حماسة، سرعة استجابة
+ambivalent|adj|having mixed feelings about something|متذبذب المشاعر
+ameliorate|v|to make a bad situation better|يحسّن
+anomaly|n|something unusual or unexpected|حالة شاذّة
+antithesis|n|the exact opposite of something|نقيض
+apathy|n|a lack of interest or concern|لا مبالاة
+arduous|adj|difficult and needing a lot of effort|شاقّ
+articulate|adj|able to express ideas clearly|فصيح، بليغ
+austerity|n|strict control of spending|تقشّف
+benevolent|adj|kind and wishing to help others|خيّر، محسن
+candid|adj|honest and direct|صريح
+capricious|adj|changing mood or behaviour suddenly|متقلّب
+catalyst|n|something that causes an important change|محفّز
+circumvent|v|to find a way around a rule or problem|يتحايل على
+cogent|adj|clear, logical and convincing|مقنع، قويّ الحجّة
+complacent|adj|too satisfied to see a danger or a need to improve|متهاون، راضٍ عن نفسه
+concur|v|to agree with someone or something|يوافق
+conducive|adj|providing the right conditions for something|مُهيِّئ، مُفضٍ إلى
+conjecture|n|an opinion formed without proof|تخمين
+credible|adj|able to be believed or trusted|ذو مصداقية
+cursory|adj|quick and not thorough|سطحي، عابر
+cynical|adj|believing that people act only in their own interest|متهكّم، سيّئ الظنّ بالناس
+dearth|n|a lack of something|ندرة، شحّ
+debilitate|v|to make someone or something very weak|يُضعف، يُنهك
+deter|v|to discourage someone from doing something|يردع
+dichotomy|n|a division into two opposite parts|انقسام ثنائي
+didactic|adj|intended to teach, especially a moral lesson|تعليمي، وعظي
+diligent|adj|careful and hard-working|مجتهد، دؤوب
+discern|v|to notice or understand something that is not obvious|يميّز، يتبيّن
+disparate|adj|completely different from each other|متباين
+dogmatic|adj|insisting that your beliefs are certainly right|متعصّب لرأيه
+eclectic|adj|drawn from a wide range of sources|انتقائي، متنوّع المصادر
+efficacy|n|the ability to produce the intended result|فعالية، نجاعة
+egregious|adj|extremely bad and obvious|فاضح، صارخ
+eloquent|adj|fluent and persuasive in speaking or writing|بليغ، فصيح
+elucidate|v|to explain something clearly|يوضّح
+embellish|v|to make something more attractive by adding details|يزخرف، يجمّل
+emulate|v|to try to be like someone you admire|يحاكي، يقتدي بـ
+enigma|n|something mysterious and hard to understand|لغز
+ephemeral|adj|lasting for a very short time|زائل، سريع الزوال
+equitable|adj|fair and equal to everyone|منصف، عادل
+eradicate|v|to destroy something completely|يستأصل
+esoteric|adj|understood only by a small group of people|مقصور على الخاصّة، مُبهم
+exemplary|adj|excellent and a good example to follow|نموذجي، مثالي
+exonerate|v|to show that someone is not guilty|يبرّئ
+exorbitant|adj|much too expensive|باهظ
+expedite|v|to make a process happen faster|يعجّل
+fallacy|n|a false belief or a mistaken argument|مغالطة
+frugal|adj|careful not to waste money or food|مقتصد
+futile|adj|having no useful result|عقيم، لا جدوى منه
+galvanise|v|to shock or excite someone into taking action|يحفّز، يستنهض
+gregarious|adj|enjoying the company of other people|اجتماعي، أنيس
+hackneyed|adj|used so often that it is no longer interesting|مبتذل
+hegemony|n|the dominance of one group or country over others|هيمنة
+impeccable|adj|perfect, with no faults|لا تشوبه شائبة
+impetus|n|something that encourages a process to happen|دافع، زخم
+incessant|adj|never stopping|متواصل، لا ينقطع
+inexorable|adj|impossible to stop or prevent|لا يمكن إيقافه
+innate|adj|existing from birth; natural|فطري
+insidious|adj|spreading gradually and harmfully without being noticed|خبيث، متسلّل
+intrepid|adj|extremely brave|جسور، مقدام
+inundate|v|to give someone more of something than they can deal with|يُغرق، يغمر
+juxtapose|v|to place things side by side for comparison|يضع جنباً إلى جنب للمقارنة
+laudable|adj|deserving praise|جدير بالثناء
+lucid|adj|clearly expressed and easy to understand|واضح، جليّ
+lucrative|adj|producing a lot of profit|مربح
+malleable|adj|easily shaped or influenced|طيّع، قابل للتشكيل
+meticulous|adj|very careful about every detail|دقيق جداً، متأنٍّ
+mundane|adj|ordinary and not interesting|عادي، مملّ
+myriad|n|a very large number of things|عدد لا يُحصى
+nebulous|adj|vague and not clearly defined|مبهم، ضبابي
+nuance|n|a very small difference in meaning, feeling or colour|فارق دقيق
+obfuscate|v|to make something unclear on purpose|يُبهم، يعتّم
+obsequious|adj|too eager to please or obey others|متملّق، متذلّل
+obstinate|adj|refusing to change your mind|عنيد
+ostensibly|adv|apparently, but perhaps not really|ظاهرياً
+palpable|adj|so strong that it can almost be felt|ملموس، محسوس
+paramount|adj|more important than anything else|بالغ الأهمية، أسمى
+paucity|n|a very small amount of something|قلّة، شحّ
+pejorative|adj|expressing disapproval|ازدرائي، تحقيري
+pernicious|adj|having a harmful effect, often gradually|مؤذٍ، وبيل
+pertinent|adj|relevant to a particular matter|وثيق الصلة
+plethora|n|a very large amount, more than is needed|وفرة زائدة
+pragmatic|adj|dealing with things in a practical way|عملي، براغماتي
+precarious|adj|not safe or certain; likely to fall or fail|محفوف بالمخاطر، غير مستقرّ
+prudent|adj|careful and sensible|حكيم، متبصّر
+quandary|n|a state of not knowing what to do|حيرة، مأزق
+rampant|adj|spreading quickly and out of control|متفشٍّ
+redundant|adj|no longer needed or useful|زائد عن الحاجة
+relinquish|v|to give up power or control|يتنازل عن
+resurgence|n|a return of something after a period of decline|عودة، انتعاش
+rhetoric|n|language designed to persuade or impress|خطابة، بلاغة
+salient|adj|most noticeable or important|بارز
+sanction|n|an official penalty, or official permission|عقوبة، إقرار رسمي
+scrupulous|adj|very careful to be honest and correct|نزيه، شديد الدقة
+scrutinise|v|to examine something very carefully|يدقّق، يمحّص
+sporadic|adj|happening at irregular intervals|متقطّع
+spurious|adj|false and not based on facts|زائف
+stagnant|adj|not moving, growing or developing|راكد
+stringent|adj|very strict|صارم
+succinct|adj|clearly expressed in few words|موجز
+surmount|v|to deal successfully with a difficulty|يتغلّب على
+tacit|adj|understood without being stated|ضمني
+tenacious|adj|holding firmly to a goal; determined|مثابر، عنيد
+tenuous|adj|very weak or slight|واهٍ، ضعيف
+transcend|v|to go beyond normal limits|يتجاوز، يسمو فوق
+transient|adj|lasting only for a short time|عابر، مؤقّت
+trivial|adj|of little value or importance|تافه
+ubiquitous|adj|seeming to be everywhere|منتشر في كل مكان
+unilateral|adj|done by one side without the agreement of others|أحادي الجانب
+vehement|adj|showing very strong feeling|شديد، حادّ في رأيه
+venerable|adj|respected because of age or wisdom|موقّر، جليل
+verbose|adj|using more words than are needed|مُسهب، كثير الكلام
+vindicate|v|to prove that someone was right or not guilty|يبرّئ، يُثبت صحة
+volatile|adj|likely to change suddenly|متقلّب
+wane|v|to become weaker or smaller|يتضاءل، يخبو
+zealous|adj|showing great enthusiasm for a cause|متحمّس
+`};
+
+/* ===================== أدوات ===================== */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]of Object.entries(attrs||{})){if(v==null)continue;if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v)}for(const c of kids.flat()){if(c==null)continue;e.append(c.nodeType?c:document.createTextNode(c))}return e}
+const store={get(k,d){try{const v=localStorage.getItem('kalimat-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('kalimat-'+k,JSON.stringify(v))}catch(e){}}};
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const sortL=w=>[...w].sort().join('');
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const POS={n:'اسم',v:'فعل',adj:'صفة',adv:'ظرف',prep:'حرف جر'};
+const POS_EN={n:'noun',v:'verb',adj:'adjective',adv:'adverb',prep:'preposition'};
+const LEVELS=[
+ {id:'6',band:'Band 6',name:'فوق المتوسط',cefr:'B2',c:'#3ddc97',ex:'benefit · decline · obtain'},
+ {id:'7',band:'Band 7',name:'متقدّم',cefr:'C1',c:'#5ab8ff',ex:'mitigate · coherent · foster'},
+ {id:'8',band:'Band 8+',name:'احترافي',cefr:'C2',c:'#ff7a59',ex:'ubiquitous · cogent · candid'},
+ {id:'mix',band:'Mixed',name:'مختلط',cefr:'Band 6 – 9',c:'#ffb400',ex:'all levels together'}];
+const LV=Object.fromEntries(LEVELS.map(l=>[l.id,l]));
+const BANK={},ALL=[],BYW=new Map();
+for(const id of ['6','7','8']){
+ BANK[id]=[];
+ for(const line of RAW[id].trim().split('\n')){
+  const[w,p,en,ar]=line.split('|').map(s=>(s||'').trim());const word=(w||'').toLowerCase();
+  if(!/^[a-z]{3,10}$/.test(word)||!en||!ar||BYW.has(word))continue;
+  const x={w:word,p,en,ar,l:id};BANK[id].push(x);ALL.push(x);BYW.set(word,x);
+ }
+}
+BANK.mix=ALL;
+
+/* ===================== الإعدادات ===================== */
+const S=Object.assign({lvl:'6',n:10,sound:true,speak:true},store.get('settings',{}));
+if(!LV[S.lvl])S.lvl='6';
+const save=()=>store.set('settings',S);
+
+/* ===================== الصوت ===================== */
+let AC=null;
+function ac(){if(!S.sound)return null;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}return AC}
+function tone(f,d=.12,type='sine',vol=.16,when=0){const a=ac();if(!a)return;const t=a.currentTime+when;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.03)}
+const sfx={
+ tap(i){tone(392*Math.pow(2,(i*2)/12),.11,'triangle',.15)},
+ ok(){[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.17,i*.08))},
+ bad(){tone(190,.16,'square',.06);tone(150,.22,'square',.06,.1)},
+ hint(){tone(880,.08,'sine',.12);tone(1320,.12,'sine',.1,.07)},
+ skip(){tone(392,.16,'sine',.12);tone(294,.24,'sine',.12,.12)}};
+const canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+function speak(w){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(w);u.lang='en-GB';u.rate=.9;const vs=speechSynthesis.getVoices()||[];const v=vs.find(v=>/en[-_]GB/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+if(canSpeak){try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>{}}catch(e){}}
+const spkBtn=w=>canSpeak?h('button',{class:'spk',type:'button','aria-label':'استمع إلى نطق '+w,onclick:e=>{e.stopPropagation();speak(w)}},'🔊'):null;
+
+/* ===================== الشاشات ===================== */
+const SCREENS=['setup','game','end','book'];
+function show(id){for(const s of SCREENS)$('#'+s).classList.toggle('hide',s!==id);scrollTo(0,0)}
+
+function renderSetup(){
+ const book=store.get('book',{});
+ const lv=$('#levels');lv.innerHTML='';
+ for(const L of LEVELS){
+  const pool=BANK[L.id];const learned=pool.filter(x=>book[x.w]&&book[x.w].ok).length;
+  lv.append(h('button',{type:'button',class:'lvl','aria-pressed':String(S.lvl===L.id),style:'--c:'+L.c,onclick:()=>{S.lvl=L.id;save();renderSetup()}},
+   h('span',{class:'band',text:L.band}),
+   h('span',{class:'lname'},L.name+' · ',h('bdi',{dir:'ltr',text:L.cefr})),
+   h('span',{class:'lex',text:L.ex}),
+   h('span',{class:'lcount',text:pool.length+' كلمة'+(learned?' · حللت '+learned:'')})));
+ }
+ const cs=$('#counts');cs.innerHTML='';
+ for(const n of [5,10,15,20])cs.append(h('button',{type:'button','aria-pressed':String(S.n===n),onclick:()=>{S.n=n;save();renderSetup()}},String(n)));
+ $('#optSound').checked=S.sound;$('#optSpeak').checked=S.speak;
+ $('#optSpeakRow').classList.toggle('hide',!canSpeak);
+ $('#bookBtn').textContent='📚 دفتر كلماتي ('+Object.keys(book).length+')';
+}
+$('#optSound').onchange=e=>{S.sound=e.target.checked;save()};
+$('#optSpeak').onchange=e=>{S.speak=e.target.checked;save()};
+$('#startBtn').onclick=()=>{ac();startRound()};
+$('#bookBtn').onclick=()=>{renderBook();show('book')};
+
+/* ===================== الجولة ===================== */
+let R=null,W=null,busy=false,drag=null;
+
+function pick(lvl,n){
+ const pool=BANK[lvl];let seen=new Set(store.get('seen-'+lvl,[]));
+ let fresh=shuffle(pool.filter(x=>!seen.has(x.w)));
+ if(fresh.length<n){seen=new Set();const taken=new Set(fresh.map(x=>x.w));fresh=fresh.concat(shuffle(pool.filter(x=>!taken.has(x.w))))}
+ const out=fresh.slice(0,n);out.forEach(x=>seen.add(x.w));store.set('seen-'+lvl,[...seen]);
+ return out;
+}
+function startRound(){
+ R={lvl:S.lvl,words:pick(S.lvl,S.n),i:0,score:0,streak:0,best:0,results:[]};
+ const L=LV[R.lvl];$('#lvChip').textContent=L.band;$('#game').style.setProperty('--c',L.c);
+ show('game');loadWord();
+}
+function scramble(n,word){
+ let pos;for(let k=0;k<12;k++){pos=shuffle([...Array(n).keys()]);const order=[...Array(n).keys()].sort((a,b)=>pos[a]-pos[b]);if(order.map(i=>word[i]).join('')!==word)break}
+ return pos;
+}
+function loadWord(){
+ const x=R.words[R.i];const letters=[...x.w.toUpperCase()];
+ W={x,letters,pos:scramble(letters.length,x.w.toUpperCase()),sel:[],rev:new Set(),clue:false,hints:0,wrong:0,done:false,tiles:[],c:[],t:50};
+ const wh=$('#wheel');wh.classList.remove('done');wh.querySelectorAll('.tile').forEach(e=>e.remove());
+ W.tiles=letters.map(L=>{const el=h('span',{class:'tile','aria-hidden':'true'},L);wh.append(el);return el});
+ $('#slots').innerHTML='';$('#clue').classList.add('hide');msg('');
+ $('#meta').innerHTML='';$('#meta').append(POS[x.p]+' ',h('span',{class:'en',dir:'ltr',text:'('+POS_EN[x.p]+')'}),' · '+letters.length+' أحرف');
+ renderSlots();renderTop();renderTools();
+ requestAnimationFrame(layout);
+}
+function renderTop(){
+ $('#prog').textContent='كلمة '+(R.i+1)+' من '+R.words.length;
+ $('#score').textContent='⭐ '+R.score;
+ const st=$('#streak');st.classList.toggle('hide',R.streak<2);st.textContent='🔥 '+R.streak;
+ $('#progBar').style.width=(100*(R.i+(W&&W.done?1:0))/R.words.length)+'%';
+ $('#muteBtn').textContent=S.sound?'🔊':'🔇';
+}
+function renderTools(){
+ const d=!W||W.done;const n=W?W.letters.length:0;
+ $('#hintBtn').disabled=d||W.rev.size>=n-1;
+ $('#clueBtn').disabled=d||W.clue;
+ $('#backBtn').disabled=d;$('#skipBtn').disabled=d;$('#shuf').disabled=d;
+}
+function msg(t,cls=''){const m=$('#msg');m.textContent=t;m.className='msg '+cls}
+
+/* ----- دائرة الحروف ----- */
+function layout(){
+ if(!W)return;const wb=$('#wheel');const size=wb.clientWidth;if(!size)return;const n=W.letters.length;
+ const t=Math.round(Math.max(40,Math.min(70,size*(n<=4?.24:n<=6?.21:n<=8?.18:.16))));
+ const r0=size/2-t/2-8;W.t=t;W.c=[];W.size=size;
+ W.tiles.forEach((el,i)=>{const a=-Math.PI/2+2*Math.PI*W.pos[i]/n;const x=size/2+r0*Math.cos(a),y=size/2+r0*Math.sin(a);W.c[i]={x,y};
+  el.style.width=el.style.height=t+'px';el.style.fontSize=Math.round(t*.52)+'px';el.style.transform=`translate(${(x-t/2).toFixed(1)}px,${(y-t/2).toFixed(1)}px)`});
+ drawLines();
+}
+function drawLines(p){
+ const svg=$('#lines');if(!W||!W.size){svg.innerHTML='';return}
+ svg.setAttribute('viewBox',`0 0 ${W.size} ${W.size}`);
+ const pts=W.sel.map(i=>W.c[i]);if(p&&pts.length)pts.push(p);
+ svg.innerHTML=pts.length>1?`<polyline points="${pts.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' ')}" fill="none" stroke="#ffb400" stroke-width="${(W.t*.2).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>`:'';
+}
+function rel(e){const r=$('#wheel').getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}}
+function hit(p,f){let best=-1,bd=1e9;W.c.forEach((c,i)=>{const d=Math.hypot(c.x-p.x,c.y-p.y);if(d<bd){bd=d;best=i}});return bd<=W.t/2*f?best:-1}
+function addSel(i){if(W.sel.length>=W.letters.length||W.sel.includes(i))return false;W.sel.push(i);W.tiles[i].classList.add('on');sfx.tap(W.sel.length-1);renderSlots();return true}
+function popSel(){const i=W.sel.pop();if(i==null)return;W.tiles[i].classList.remove('on');renderSlots()}
+function clearSel(){if(!W)return;W.sel.forEach(i=>W.tiles[i].classList.remove('on'));W.sel=[];renderSlots();drawLines()}
+function renderSlots(){
+ const n=W.letters.length,sl=$('#slots');
+ if(sl.children.length!==n){sl.innerHTML='';for(let j=0;j<n;j++)sl.append(h('span',{class:'slot'}))}
+ sl.style.setProperty('--n',n);
+ [...sl.children].forEach((s,j)=>{const typed=j<W.sel.length?W.letters[W.sel[j]]:'';const hl=W.rev.has(j)?W.letters[j]:'';
+  s.textContent=typed||hl;s.className='slot'+(typed?' typed':hl?' hinted':'')+(typed&&hl&&typed!==hl?' clash':'')});
+}
+
+const wheel=$('#wheel');
+wheel.addEventListener('pointerdown',e=>{
+ if(!W||W.done||busy||e.target.closest('#shuf'))return;
+ const p=rel(e),i=hit(p,1.15);if(i<0)return;
+ e.preventDefault();try{wheel.setPointerCapture(e.pointerId)}catch(_){}
+ ac();drag={id:e.pointerId,swiped:false,tapLast:false};
+ if(!W.sel.includes(i))addSel(i);else if(W.sel[W.sel.length-1]===i)drag.tapLast=true;
+ drawLines(p);
+});
+wheel.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id||!W||W.done)return;
+ const p=rel(e),i=hit(p,.78);
+ if(i>=0){if(!W.sel.includes(i)){if(addSel(i))drag.swiped=true}else if(W.sel.length>=2&&W.sel[W.sel.length-2]===i){popSel();drag.swiped=true}}
+ drawLines(p);
+});
+function endDrag(e){
+ if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;drawLines();
+ if(!W||W.done)return;
+ if(d.swiped)submit();
+ else{if(d.tapLast)popSel();if(W.sel.length===W.letters.length)submit()}
+}
+wheel.addEventListener('pointerup',endDrag);
+wheel.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id){drag=null;drawLines()}});
+wheel.addEventListener('contextmenu',e=>e.preventDefault());
+
+function submit(){
+ if(!W||W.done||busy)return;const n=W.sel.length;if(!n)return;
+ const word=W.sel.map(i=>W.letters[i]).join('').toLowerCase();
+ if(word===W.x.w)return solve(W.x,null);
+ if(word.length===W.x.w.length){const alt=BYW.get(word);if(alt&&sortL(alt.w)===sortL(W.x.w))return solve(alt,W.x)}
+ if(n<2)return;
+ W.wrong++;sfx.bad();
+ msg(n<W.letters.length?'الكلمة ناقصة… استخدم كل الحروف':'ليست هي… جرّب ترتيباً آخر','bad');
+ const sl=$('#slots');sl.classList.remove('shake');void sl.offsetWidth;sl.classList.add('shake');
+ busy=true;setTimeout(()=>{busy=false;clearSel()},400);
+}
+function fillSlots(word,cls){
+ const sl=$('#slots');[...sl.children].forEach((s,j)=>{s.textContent=word[j].toUpperCase();s.className='slot '+cls;s.style.animationDelay=(j*45)+'ms'});
+}
+function solve(x,meant){
+ W.done=true;const len=x.w.length;const clean=!W.hints&&!W.clue;
+ R.streak=clean?R.streak+1:0;R.best=Math.max(R.best,R.streak);
+ const bonus=clean&&R.streak>1?Math.min(25,(R.streak-1)*5):0;
+ const pts=Math.max(5,len*10-W.hints*10-(W.clue?15:0))+bonus;
+ R.score+=pts;R.results.push({x,ok:true,pts});addBook(x,true);
+ fillSlots(x.w,'win');$('#wheel').classList.add('done');clearTiles();
+ msg('✓ صحيح!','good');sfx.ok();confetti();renderTop();renderTools();
+ if(S.speak)setTimeout(()=>speak(x.w),550);
+ setTimeout(()=>openSheet(x,{ok:true,pts,bonus,meant}),720);
+}
+function reveal(){
+ if(!W||W.done)return;W.done=true;R.streak=0;
+ R.results.push({x:W.x,ok:false,pts:0});addBook(W.x,false);
+ fillSlots(W.x.w,'reveal');$('#wheel').classList.add('done');clearTiles();
+ msg('');sfx.skip();renderTop();renderTools();
+ if(S.speak)setTimeout(()=>speak(W.x.w),450);
+ setTimeout(()=>openSheet(W.x,{ok:false}),620);
+}
+function clearTiles(){W.tiles.forEach(t=>t.classList.remove('on'));W.sel=[];drawLines()}
+function addBook(x,ok){const b=store.get('book',{});const prev=b[x.w];b[x.w]={ok:ok||!!(prev&&prev.ok),t:Date.now()};store.set('book',b)}
+
+$('#hintBtn').onclick=()=>{
+ if(!W||W.done)return;const n=W.letters.length;let k=-1;
+ for(let j=0;j<n;j++)if(!W.rev.has(j)){k=j;break}
+ if(k<0||W.rev.size>=n-1)return;
+ W.rev.add(k);W.hints++;sfx.hint();renderSlots();renderTools();
+ msg('💡 الحرف '+(k+1)+' هو '+W.letters[k],'info');
+};
+$('#clueBtn').onclick=()=>{
+ if(!W||W.done||W.clue)return;W.clue=true;sfx.hint();
+ const c=$('#clue');c.textContent='📖 '+W.x.en;c.classList.remove('hide');renderTools();
+};
+$('#backBtn').onclick=()=>{if(W&&!W.done){popSel();drawLines()}};
+$('#skipBtn').onclick=reveal;
+$('#shuf').onclick=()=>{if(!W||W.done)return;W.pos=shuffle(W.pos);layout();tone(660,.07,'sine',.08)};
+$('#muteBtn').onclick=()=>{S.sound=!S.sound;save();renderTop();if(S.sound)ac()};
+$('#quitBtn').onclick=()=>{if(!R||!R.results.length){renderSetup();show('setup');return}showEnd()};
+addEventListener('resize',()=>{if(!$('#game').classList.contains('hide'))layout()});
+
+/* ----- بطاقة المعنى ----- */
+function openSheet(x,o){
+ const st=$('#sStatus');
+ st.textContent=o.ok?(o.meant?'✓ كلمة صحيحة أيضاً!':'✓ أحسنت!')+'  +'+o.pts+(o.bonus?'  (🔥 +'+o.bonus+')':''):'الكلمة هي:';
+ st.className='sstatus '+(o.ok?'ok':'skip');
+ $('#sWord').textContent=x.w;
+ $('#sPos').innerHTML='';$('#sPos').append(POS_EN[x.p]+' · ',h('b',{text:POS[x.p]}),' · '+LV[x.l].band);
+ $('#sEn').textContent=x.en;$('#sAr').textContent=x.ar;
+ $('#sNote').textContent=o.meant?'الكلمة التي قصدناها: '+o.meant.w+' — '+o.meant.ar:'';
+ $('#sSpeak').classList.toggle('hide',!canSpeak);$('#sSpeak').onclick=()=>speak(x.w);
+ $('#nextBtn').textContent=R.i+1<R.words.length?'الكلمة التالية ←':'عرض النتيجة ←';
+ $('#sheet').classList.remove('hide');setTimeout(()=>$('#nextBtn').focus(),50);
+}
+function next(){
+ $('#sheet').classList.add('hide');R.i++;
+ if(R.i>=R.words.length)showEnd();else loadWord();
+}
+$('#nextBtn').onclick=next;
+
+/* ----- لوحة المفاتيح ----- */
+addEventListener('keydown',e=>{
+ if($('#game').classList.contains('hide'))return;
+ if(!$('#sheet').classList.contains('hide')){if(e.key==='Enter'){e.preventDefault();next()}return}
+ if(!W||W.done||busy||e.ctrlKey||e.metaKey||e.altKey)return;
+ const k=e.key;
+ if(/^[a-zA-Z]$/.test(k)){e.preventDefault();ac();const L=k.toUpperCase();const i=W.letters.findIndex((c,i)=>c===L&&!W.sel.includes(i));
+  if(i>=0){addSel(i);drawLines();if(W.sel.length===W.letters.length)submit()}}
+ else if(k==='Backspace'){e.preventDefault();popSel();drawLines()}
+ else if(k==='Enter'){e.preventDefault();submit()}
+ else if(k===' '&&e.target===document.body){e.preventDefault();$('#shuf').click()}
+});
+
+/* ----- احتفال صغير ----- */
+function confetti(){
+ if(reduceMotion)return;const r=$('#slots').getBoundingClientRect();const cols=['#ffb400','#3ddc97','#5ab8ff','#ff7a59','#fff3d6'];
+ for(let k=0;k<26;k++){const d=h('span',{class:'conf'});d.style.background=cols[k%cols.length];d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height/2)+'px';document.body.append(d);
+  const a=Math.random()*Math.PI*2,v=80+Math.random()*140;
+  const an=d.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${Math.cos(a)*v}px,${Math.sin(a)*v+120}px) rotate(${Math.random()*720}deg)`,opacity:0}],{duration:900+Math.random()*500,easing:'cubic-bezier(.2,.7,.4,1)'});
+  an.onfinish=()=>d.remove()}
+}
+
+/* ===================== النتيجة ===================== */
+function wItem(x,mark){
+ return h('div',{class:'witem',style:'--c:'+LV[x.l].c},
+  h('div',{class:'wtop'},h('b',{text:x.w}),h('span',{class:'wpos',text:POS_EN[x.p]}),mark?h('span',{class:'mk '+(mark==='ok'?'ok':'sk'),text:mark==='ok'?'✓ حللتها':'كُشفت'}):null,h('span',{class:'sp'}),spkBtn(x.w)),
+  h('p',{class:'wen',text:x.en}),h('p',{class:'war',text:x.ar}));
+}
+function showEnd(){
+ $('#sheet').classList.add('hide');
+ const tot=R.results.length,ok=R.results.filter(r=>r.ok).length;
+ const best=store.get('best-'+R.lvl,0);const isBest=R.score>best&&tot===R.words.length;if(isBest)store.set('best-'+R.lvl,R.score);
+ $('#eTitle').textContent=tot&&ok===tot?'ممتاز! حللت كل الكلمات 🏆':ok>=tot*.7?'أداء رائع 👏':ok>=tot*.4?'جيد، واصل التدريب 💪':'بداية موفّقة، كرّر لتتعلّم أكثر 📘';
+ const es=$('#eStats');es.innerHTML='';
+ es.append(h('div',{},h('b',{text:String(R.score)}),h('span',{text:isBest?'نقاط — رقم قياسي!':'نقاط'})),
+  h('div',{},h('b',{text:ok+'/'+tot}),h('span',{text:'كلمات حللتها'})),
+  h('div',{},h('b',{text:String(R.best)}),h('span',{text:'أطول سلسلة 🔥'})));
+ const el=$('#eList');el.innerHTML='';R.results.forEach(r=>el.append(wItem(r.x,r.ok?'ok':'sk')));
+ $('#againBtn').textContent='جولة جديدة — '+LV[R.lvl].band;
+ show('end');
+}
+$('#againBtn').onclick=()=>startRound();
+$('#levelBtn').onclick=()=>{renderSetup();show('setup')};
+
+/* ===================== دفتر كلماتي ===================== */
+let bookTab='all';
+function renderBook(){
+ const b=store.get('book',{});
+ const tabs=$('#bookTabs');tabs.innerHTML='';
+ for(const[id,t]of[['all','الكل'],['6','Band 6'],['7','Band 7'],['8','Band 8+']])
+  tabs.append(h('button',{type:'button','aria-pressed':String(bookTab===id),dir:id==='all'?null:'ltr',onclick:()=>{bookTab=id;renderBook()}},t));
+ const list=$('#bookList');list.innerHTML='';
+ const items=Object.entries(b).map(([w,v])=>({x:BYW.get(w),v})).filter(o=>o.x&&(bookTab==='all'||o.x.l===bookTab)).sort((a,b)=>b.v.t-a.v.t);
+ if(!items.length)list.append(h('div',{class:'empty',text:'لا توجد كلمات هنا بعد. العب جولة وستُحفظ الكلمات مع معانيها.'}));
+ else items.forEach(o=>list.append(wItem(o.x,o.v.ok?'ok':'sk')));
+ $('#bookClear').classList.toggle('hide',!Object.keys(b).length);
+}
+$('#bookBack').onclick=()=>{renderSetup();show('setup')};
+$('#bookClear').onclick=()=>{if(confirm('هل تريد مسح كل الكلمات من الدفتر؟')){store.set('book',{});renderBook()}};
+
+renderSetup();
+</script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('../sw.js',{scope:'../'}).catch(()=>{}))}catch(e){}</script>
+</body>
+</html>
